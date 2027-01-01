@@ -2,7 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
 
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
@@ -69,15 +68,42 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
-	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+
+    fn into_values(list: LinkedList<T>) -> Vec<T> {
+        let mut values = Vec::new();
+        let mut current = list.start;
+        while let Some(node_ptr) = current {
+            let node = unsafe { Box::from_raw(node_ptr.as_ptr()) };
+            current = node.next;
+            values.push(node.val);
         }
-	}
+        values
+    }
+
+    pub fn merge(list_a: LinkedList<T>, list_b: LinkedList<T>) -> Self
+    where
+        T: Ord,
+    {
+        let mut a = Self::into_values(list_a).into_iter().peekable();
+        let mut b = Self::into_values(list_b).into_iter().peekable();
+        let mut merged = Self::new();
+
+        loop {
+            let take_a = match (a.peek(), b.peek()) {
+                (Some(x), Some(y)) => x <= y,
+                (Some(_), None) => true,
+                (None, Some(_)) => false,
+                (None, None) => break,
+            };
+            if take_a {
+                merged.add(a.next().unwrap());
+            } else {
+                merged.add(b.next().unwrap());
+            }
+        }
+
+        merged
+    }
 }
 
 impl<T> Display for LinkedList<T>
